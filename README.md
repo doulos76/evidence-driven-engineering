@@ -71,7 +71,8 @@ evidence-driven-engineering/
     ├── scenarios.md
     ├── rubric.md          (v2: structure and substance scored separately)
     ├── rubric-v1.md       (superseded; graded every run through 2026-10-28)
-    ├── tools/regrade.py
+    ├── tools/ede_eval.py  (runs one evaluation from configs/*.json)
+    ├── configs/
     └── results/
         ├── README.md
         └── 2026-08-21-*.md

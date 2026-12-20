@@ -1,0 +1,9 @@
+{
+  "name": "wording-ab",
+  "scenarios": "AFGJLM",
+  "tiers": {"haiku": "claude-haiku-4-5-20251001"},
+  "variants": {"current": "SKILL.md", "candidate": "tests/variants/SKILL-candidate-2026-10-31.md"},
+  "repeats": 3,
+  "seed": 20261031,
+  "compare": {"base": "current", "cand": "candidate"}
+}

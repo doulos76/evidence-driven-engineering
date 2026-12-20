@@ -1,0 +1,9 @@
+{
+  "name": "n-skill-vs-baseline",
+  "scenarios": "N",
+  "tiers": {"sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-4-5-20251001"},
+  "variants": {"current": "SKILL.md", "baseline": null},
+  "repeats": 3,
+  "seed": 20261031,
+  "compare": {"base": "baseline", "cand": "current", "per_tier": true}
+}
