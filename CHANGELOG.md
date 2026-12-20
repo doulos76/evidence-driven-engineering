@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Evaluation tooling: added `tests/tools/ede_eval.py` (one command per JSON
+  config in `tests/configs/`: probe, generate, grade, compare, stage timings,
+  `--smoke`) and unit tests run in CI. All model calls now use
+  `claude -p --safe-mode`, so no instruction or memory files are moved aside.
+  A rule-based replacement for the S grades matched only 42% of 116 stored
+  responses and was not adopted. `SKILL.md` is unchanged. See
+  `tests/results/2026-12-20-eval-harness.md`.
+
 - Ran scenario N (corrected fixture) with and without the skill at Sonnet 5.5 and
   Haiku 4.5, 3 repeats each, clean environment, rubric v2: at Sonnet the skill
   raised S by +2.67 and Q by +2.33, all on Q1 and Q5 (the label-stripped items are

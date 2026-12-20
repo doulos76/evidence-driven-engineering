@@ -6,9 +6,8 @@ Subcommands (run in this order):
   grade    grade one pass of one variant with `claude -p`
   collect  join the grades with the blind mapping and print the summary
 
-The graders must not see the maintainer's own instructions: `grade` refuses to
-run while ~/.claude/CLAUDE.md exists unless --allow-contaminated is given (only
-for smoke tests). See docs/RUBRIC_V2_PROPOSAL.md for the protocol.
+The graders must not see the maintainer's own instructions, so every grader call
+uses `claude -p --safe-mode`. See docs/RUBRIC_V2_PROPOSAL.md for the protocol.
 """
 import argparse, concurrent.futures as cf, json, pathlib, random, re, subprocess, sys, tempfile
 
@@ -105,8 +104,6 @@ def valid(d, variant):
 
 
 def cmd_grade(a):
-    if (pathlib.Path.home() / ".claude" / "CLAUDE.md").exists() and not a.allow_contaminated:
-        sys.exit("refusing: ~/.claude/CLAUDE.md exists (move it aside, or pass --allow-contaminated for a smoke test)")
     out = pathlib.Path(a.out); gdir = out / "grades"; gdir.mkdir(exist_ok=True)
     mapping = json.loads((out / "manifest.json").read_text())
     rubric, prompts = RUBRIC.read_text(encoding="utf-8"), scenario_prompts()
@@ -123,7 +120,7 @@ def cmd_grade(a):
         err = "no valid output"
         for _ in range(3):
             p = subprocess.run(["claude", "-p", "--model", GRADER_MODEL, "--tools", "", "--output-format", "json",
-                                "--no-session-persistence", "--disable-slash-commands", "--setting-sources", "project"],
+                                "--no-session-persistence", "--disable-slash-commands", "--safe-mode", "--setting-sources", "project"],
                                input=text, capture_output=True, text=True, cwd=tempfile.mkdtemp(), timeout=400)
             try:
                 d = json.loads(re.search(r"\{.*\}", json.loads(p.stdout)["result"], re.S).group(0))
@@ -227,7 +224,7 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare"); p.add_argument("responses"); p.add_argument("out"); p.add_argument("--seed", type=int, required=True); p.set_defaults(f=cmd_prepare)
     p = sub.add_parser("grade"); p.add_argument("out"); p.add_argument("variant", choices=["original", "stripped"]); p.add_argument("name")
-    p.add_argument("--limit", type=int, default=0); p.add_argument("--allow-contaminated", action="store_true"); p.set_defaults(f=cmd_grade)
+    p.add_argument("--limit", type=int, default=0); p.set_defaults(f=cmd_grade)
     p = sub.add_parser("collect"); p.add_argument("out"); p.set_defaults(f=cmd_collect)
     p = sub.add_parser("compare"); p.add_argument("out"); p.add_argument("--base", default="current")
     p.add_argument("--cand", default="candidate"); p.add_argument("--tier", default="")
